@@ -1,21 +1,53 @@
+```
 import streamlit as st
-st.write("当前读取的密钥前4位是：",
-st.secrets.get("ARK_API_KEY","")
-         [:4])
-
-from agent import chat
 import database
+from agent import chat
 
 st.set_page_config(
-    page_title="Maren 的专属助手",
+    page_title="Maren的专属助手",
     page_icon="🧠",
+    layout="wide",
 )
-
-st.title("🧠 Maren 的专属数字大脑")
-st.caption("我的私人助手、导师与树洞")
 
 if "messages" not in st.session_state:
     st.session_state.messages = []
+
+with st.sidebar:
+    st.header("📊 我的私人仪表盘")
+    st.subheader("📝 待办任务")
+
+    pending_tasks = database.get_pending_tasks()
+
+    if not pending_tasks:
+        st.write("暂时没有待办。")
+    else:
+        for task in pending_tasks:
+            st.write(f"- {task}")
+
+    with st.expander("➕ 快速记个任务"):
+        new_task = st.text_input("任务内容")
+
+        if st.button("保存任务"):
+            if new_task.strip():
+                database.add_task(new_task.strip())
+                st.success("任务已添加！")
+                st.rerun()
+
+    st.divider()
+    st.subheader("📖 我的树洞")
+
+    diaries = database.get_diaries()
+    diary_text = "\n\n".join(str(item) for item in diaries) if diaries else "还没有记录。"
+
+    st.text_area(
+        "最近的感悟",
+        value=diary_text,
+        height=150,
+        disabled=True,
+    )
+
+st.title("🧠 Maren 的专属数字大脑")
+st.caption("我的私人助手、导师与树洞")
 
 for message in st.session_state.messages:
     with st.chat_message(message["role"]):
@@ -26,6 +58,7 @@ prompt = st.chat_input("今天想聊点什么？或者有什么新任务？")
 if prompt:
     with st.chat_message("user"):
         st.markdown(prompt)
+
     st.session_state.messages.append(
         {"role": "user", "content": prompt}
     )
@@ -38,10 +71,8 @@ if prompt:
         if not tasks:
             answer = "目前没有查到未完成的任务。"
         else:
-            # 如果返回的是 (content, deadline)，就用这里的格式
             answer = "目前的待办：\n\n" + "\n".join(
-                f"- {content}｜截止：{deadline or '未定'}"
-                for content, deadline in tasks
+                f"- {task}" for task in tasks
             )
 
     elif prompt.startswith(("记下：", "记下:", "添加：", "添加:")):
@@ -52,7 +83,9 @@ if prompt:
             .replace("添加:", "")
             .strip()
         )
-        answer = database.add_task(task_content)
+
+        database.add_task(task_content)
+        answer = f"好，已经记下了：{task_content}"
 
     else:
         with st.spinner("Maren 正在思考..."):
@@ -64,3 +97,4 @@ if prompt:
     st.session_state.messages.append(
         {"role": "assistant", "content": answer}
     )
+```
