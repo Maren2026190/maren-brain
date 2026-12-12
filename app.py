@@ -1,4 +1,7 @@
 import streamlit as st
+st.write("当前读取的密钥前4位是：",
+st.secrets.get("ARK_API_KEY","")
+         [:4])
 
 from agent import chat
 import database
