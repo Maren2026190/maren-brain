@@ -1,6 +1,7 @@
 import os
 import database
 import chromadb
+import streamlit as st
 from dotenv import load_dotenv
 from volcenginesdkarkruntime import Ark
 
@@ -8,6 +9,17 @@ from volcenginesdkarkruntime import Ark
 
 load_dotenv()
 client_ark = Ark(api_key=os.getenv("ARK_API_KEY"))
+
+try:
+    api_key = st.secrets["ARK_API_KEY"]
+except (KeyError, AttributeError):
+    api_key = os.getenv("ARK_API_KEY")
+
+if not api_key:
+    raise RuntimeError(
+        "没有找到 ARK_API_KEY，请检查 .env 或 Streamlit Secrets。"
+    )
+client_ark = Ark(api_key="api_key")
 
 # 初始化本地的向量记忆库
 
