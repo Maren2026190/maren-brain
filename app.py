@@ -35,15 +35,6 @@ with st.sidebar:
     st.divider()
     st.subheader("📖 我的树洞")
 
-    #diaries = database.get_diaries()
-    diary_text = "\n\n".join(str(item) for item in diaries) if diaries else "还没有记录。"
-
-    st.text_area(
-        "最近的感悟",
-        value=diary_text,
-        height=150,
-        disabled=True,
-    )
 
 st.title("🧠 Maren 的专属数字大脑")
 st.caption("我的私人助手、导师与树洞")
