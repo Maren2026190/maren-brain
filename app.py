@@ -35,7 +35,7 @@ with st.sidebar:
     st.divider()
     st.subheader("📖 我的树洞")
 
-    diaries = database.get_diaries()
+    #diaries = database.get_diaries()
     diary_text = "\n\n".join(str(item) for item in diaries) if diaries else "还没有记录。"
 
     st.text_area(
