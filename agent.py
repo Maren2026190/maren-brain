@@ -8,7 +8,7 @@ from volcenginesdkarkruntime import Ark
 # 加载 .env 文件里的密钥
 
 load_dotenv()
-client_ark = Ark(api_key=os.getenv("ARK_API_KEY"))
+
 
 try:
     api_key = st.secrets["ARK_API_KEY"]
@@ -19,7 +19,7 @@ if not api_key:
     raise RuntimeError(
         "没有找到 ARK_API_KEY，请检查 .env 或 Streamlit Secrets。"
     )
-client_ark = Ark(api_key="api_key")
+client_ark = Ark(api_key=api_key)
 
 # 初始化本地的向量记忆库
 
