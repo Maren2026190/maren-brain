@@ -1,0 +1,4 @@
+streamlit
+chromadb
+volcengine-python-sdk[ark]
+python-dotenv
